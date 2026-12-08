@@ -1,6 +1,13 @@
 import { z } from "zod";
 
-const outcomeEnum = z.enum(["accepted", "rejected", "ignored"]);
+const outcomeEnum = z.enum([
+  "accepted",
+  "typed_through",
+  "rejected",
+  "typed_over",
+  "ignored",
+  "discarded",
+]);
 const completionSourceEnum = z.enum(["typing", "idle"]);
 const treesitterScopeEnum = z.enum([
   "function",
@@ -8,9 +15,15 @@ const treesitterScopeEnum = z.enum([
   "top_level",
   "string",
   "comment",
-  "other",
+  "unknown",
 ]);
 const actionEnum = z.enum(["IC", "IS", "DC", "DS", "CM"]);
+
+// At most one Unicode code point. String length counts UTF-16 code units, so
+// a character outside the BMP has length 2.
+const singleChar = z
+  .string()
+  .refine((s) => [...s].length <= 1, "must be at most one character");
 
 export const eventSchema = z.object({
   device_id: z.string().uuid(),
@@ -26,8 +39,8 @@ export const eventSchema = z.object({
   line_count: z.int().positive(),
   relative_position: z.number().min(0).max(1),
   after_cursor_ws: z.boolean(),
-  last_char: z.string().max(1),
-  last_nonws_char: z.string().max(1),
+  last_char: singleChar,
+  last_nonws_char: singleChar,
   indentation_level: z.int().nonnegative(),
 
   // Completion properties

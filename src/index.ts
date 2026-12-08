@@ -3,7 +3,7 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { HTTPException } from "hono/http-exception";
 import { ZodError } from "zod";
-import { createDB, insertEvent, queryEvents } from "./db";
+import { createDB, insertEvent, queryEvents, queryStats } from "./db";
 import { hashIP } from "./ip";
 import { migrate } from "./migrate";
 import { eventSchema } from "./schema";
@@ -120,19 +120,10 @@ app.get("/events", async (c) => {
   return c.json({ data: rows, total, limit, offset });
 });
 
-// GET /stats — basic dataset statistics
+// GET /stats — event, device and outcome counts
 app.get("/stats", async (c) => {
   const db = createDB(c.env.TURSO_URL, c.env.TURSO_AUTH_TOKEN);
-  const result = await db.execute(`
-    SELECT
-      COUNT(*) as total_events,
-      COUNT(DISTINCT device_id) as unique_devices,
-      SUM(CASE WHEN outcome = 'accepted' THEN 1 ELSE 0 END) as accepted,
-      SUM(CASE WHEN outcome = 'rejected' THEN 1 ELSE 0 END) as rejected,
-      SUM(CASE WHEN outcome = 'ignored' THEN 1 ELSE 0 END) as ignored
-    FROM events
-  `);
-  return c.json(result.rows[0]);
+  return c.json(await queryStats(db));
 });
 
 export default app;

@@ -43,9 +43,24 @@ identifying.**
 
 ## API Payload
 
-The client sends the following JSON body to `POST /events`. Server-side fields
-(`id`, `created_at`, `ip_hash`, `plugin_version`) are derived on ingestion —
+The client sends the JSON body above to `POST /events`. Server-side fields
+(`id`, `created_at`, `ip_hash`, `plugin_version`) are derived on ingestion.
 `plugin_version` is sent as a header.
+
+Events from older plugin versions use fewer outcome labels: `rejected` there
+also covers typing over and cursor movement. Use `plugin_version` to tell them
+apart from events with the labels below.
+
+## Outcomes
+
+| Outcome         | Meaning                                                               |
+| --------------- | --------------------------------------------------------------------- |
+| `accepted`      | User accepted the completion (Tab)                                    |
+| `typed_through` | User typed the whole completion themselves                            |
+| `rejected`      | User dismissed the completion (Esc)                                   |
+| `typed_over`    | User typed text that differs from the completion                      |
+| `ignored`       | User moved on: cursor moved, left insert mode, switched file          |
+| `discarded`     | Plugin dropped the completion without a user decision (error, filter) |
 
 ## Privacy
 
@@ -62,16 +77,16 @@ have an empty `ip_hash`.
 | `ip_hash`                     | `string`   | server | HMAC-SHA256 of the client IP with a secret key (abuse detection only, never returned by the API)                                                                                     |
 | `plugin_version`              | `string`   | header | Plugin version that sent the event (e.g. `"0.5.0"`)                                                                                                                                   |
 | `device_id`                   | `string`   | client | Persistent UUID4 generated once per install                                                                                                                                           |
-| `outcome`                     | `string`   | client | Completion result: `"accepted"`, `"rejected"`, or `"ignored"`                                                                                                                         |
+| `outcome`                     | `string`   | client | Completion result, see [Outcomes](#outcomes)                                                                                                                                          |
 | `file_ext`                    | `string`   | client | Lowercase file extension including dot (e.g. `".go"`, `".ts"`)                                                                                                                        |
-| `language`                    | `string`   | client | Resolved language identifier (e.g. `"go"`, `"typescript"`, `"unknown"`)                                                                                                               |
+| `language`                    | `string`   | client | Neovim filetype (e.g. `"go"`, `"typescriptreact"`, `"nix"`), `""` when unset                                                                                                         |
 | `prefix_length`               | `int`      | client | Length of the text on the current line before the cursor (byte offset within line)                                                                                                    |
 | `trimmed_prefix_length`       | `int`      | client | Length of the prefix with trailing whitespace removed                                                                                                                                 |
 | `line_count`                  | `int`      | client | Total number of lines in the document                                                                                                                                                 |
 | `relative_position`           | `float`    | client | Normalized cursor position in the document (`0.0` = top, `1.0` = bottom)                                                                                                              |
 | `after_cursor_ws`             | `bool`     | client | Whether all text after the cursor on the current line is whitespace (or cursor is at EOL)                                                                                             |
-| `last_char`                   | `string`   | client | Last character of the prefix, or `""` if the prefix is empty                                                                                                                          |
-| `last_nonws_char`             | `string`   | client | Last non-whitespace character of the prefix, or `""` if none                                                                                                                          |
+| `last_char`                   | `string`   | client | Last character (one Unicode code point) of the prefix, or `""` if the prefix is empty                                                                                                |
+| `last_nonws_char`             | `string`   | client | Last non-whitespace character (one Unicode code point) of the prefix, or `""` if none                                                                                               |
 | `indentation_level`           | `int`      | client | Number of leading whitespace characters on the current line                                                                                                                           |
 | `completion_lines`            | `int`      | client | Number of lines in the completion suggestion                                                                                                                                          |
 | `completion_additions`        | `int`      | client | Number of lines added by the completion                                                                                                                                               |
@@ -87,7 +102,7 @@ have an empty `ip_hash`.
 | `typing_speed`                | `float`    | client | Average typing speed (chars/sec) over the ~3 seconds preceding the completion trigger                                                                                                 |
 | `recent_actions`              | `string[]` | client | Last 5 user actions before the completion trigger. Values: `"IC"` (insert char), `"IS"` (insert selection), `"DC"` (delete char), `"DS"` (delete selection), `"CM"` (cursor movement) |
 | `has_diagnostics`             | `bool`     | client | Whether the file has active LSP diagnostics (errors or warnings)                                                                                                                      |
-| `treesitter_scope`            | `string`   | client | Enclosing AST scope: `"function"`, `"class"`, `"top_level"`, `"string"`, `"comment"`, or `"other"`                                                                                    |
+| `treesitter_scope`            | `string`   | client | Innermost Tree-sitter scope at the cursor: `"function"`, `"class"`, `"string"`, `"comment"`, `"top_level"`, or `"unknown"` (no parser)                                             |
 | `edit_count`                  | `int`      | client | Total number of diff entries in the current file's session history                                                                                                                    |
 | `predicted_edit_ratio`        | `float`    | client | Ratio of AI-accepted edits (`predicted`) to total edits in the current file (`0.0`-`1.0`)                                                                                             |
-| `completions_since_accept`    | `int`      | client | Number of completions shown (and not accepted) since the last accept                                                                                                                  |
+| `completions_since_accept`    | `int`      | client | Number of completions shown and not accepted since the last accept (`discarded` ones not counted)                                                                                   |

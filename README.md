@@ -39,7 +39,7 @@ The production API is at `https://api.cursortab.com`.
 | ------ | --------- | ---------- | ------------------------------------------------------ |
 | `POST` | `/events` | 200/10s/IP | Ingest a completion event                              |
 | `GET`  | `/events` | 60/min/IP  | Paginated read (`?limit=&offset=&device_id=&outcome=`) |
-| `GET`  | `/stats`  | 60/min/IP  | Aggregate statistics                                   |
+| `GET`  | `/stats`  | 60/min/IP  | Event, device and outcome counts                       |
 
 See [docs/community-data-schema.md](docs/community-data-schema.md) for the full
 schema.

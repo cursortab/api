@@ -122,3 +122,21 @@ export async function queryEvents(
 
   return { rows: result.rows, total };
 }
+
+export async function queryStats(db: Client) {
+  const totals = await db.execute(`
+    SELECT COUNT(*) as total_events, COUNT(DISTINCT device_id) as unique_devices
+    FROM events
+  `);
+  const outcomes = await db.execute(`
+    SELECT outcome, COUNT(*) as count FROM events GROUP BY outcome
+  `);
+
+  return {
+    total_events: Number(totals.rows[0].total_events),
+    unique_devices: Number(totals.rows[0].unique_devices),
+    outcomes: Object.fromEntries(
+      outcomes.rows.map((o) => [String(o.outcome), Number(o.count)]),
+    ),
+  };
+}
