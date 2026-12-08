@@ -4,12 +4,14 @@ import { cors } from "hono/cors";
 import { HTTPException } from "hono/http-exception";
 import { ZodError } from "zod";
 import { createDB, insertEvent, queryEvents } from "./db";
+import { hashIP } from "./ip";
 import { migrate } from "./migrate";
 import { eventSchema } from "./schema";
 
 type Bindings = {
   TURSO_URL: string;
   TURSO_AUTH_TOKEN: string;
+  IP_HASH_KEY: string;
   WRITE_LIMITER: RateLimit;
   READ_LIMITER: RateLimit;
 };
@@ -90,7 +92,7 @@ app.post(
   async (c) => {
     const event = c.req.valid("json");
     const ip = c.req.header("cf-connecting-ip") ?? "unknown";
-    const ipHash = await hashIP(ip);
+    const ipHash = await hashIP(ip, c.env.IP_HASH_KEY);
     const pluginVersion = c.req.header("x-plugin-version") ?? "unknown";
 
     const db = createDB(c.env.TURSO_URL, c.env.TURSO_AUTH_TOKEN);
@@ -132,13 +134,5 @@ app.get("/stats", async (c) => {
   `);
   return c.json(result.rows[0]);
 });
-
-async function hashIP(ip: string): Promise<string> {
-  const data = new TextEncoder().encode(ip);
-  const hash = await crypto.subtle.digest("SHA-256", data);
-  return [...new Uint8Array(hash)]
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
-}
 
 export default app;

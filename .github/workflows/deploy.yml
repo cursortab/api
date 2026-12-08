@@ -13,6 +13,7 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run check
       - run: bunx tsc --noEmit
+      - run: bun test
       - uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}

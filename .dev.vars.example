@@ -1,2 +1,3 @@
 TURSO_URL=http://127.0.0.1:8080
 TURSO_AUTH_TOKEN=
+IP_HASH_KEY=dev-only-key

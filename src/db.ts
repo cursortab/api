@@ -72,9 +72,28 @@ export async function insertEvent(
   });
 }
 
+// Columns that GET /events returns. ip_hash stays private: it exists only for
+// abuse detection.
+const publicColumns = `
+  id, created_at, plugin_version, device_id, outcome,
+  file_ext, language,
+  prefix_length, trimmed_prefix_length, line_count, relative_position,
+  after_cursor_ws, last_char, last_nonws_char, indentation_level,
+  completion_lines, completion_additions, completion_deletions,
+  completion_source, manually_triggered, provider,
+  stage_index, cursor_target_distance, is_prefetched,
+  display_duration_ms, time_since_last_edit_ms,
+  typing_speed, recent_actions, has_diagnostics, treesitter_scope,
+  edit_count, predicted_edit_ratio, completions_since_accept`;
+
 export async function queryEvents(
   db: Client,
-  opts: { limit: number; offset: number; device_id?: string; outcome?: string },
+  opts: {
+    limit: number;
+    offset: number;
+    device_id?: string;
+    outcome?: string;
+  },
 ) {
   const conditions: string[] = [];
   const args: (string | number)[] = [];
@@ -97,7 +116,7 @@ export async function queryEvents(
   const total = Number(countResult.rows[0].total);
 
   const result = await db.execute({
-    sql: `SELECT * FROM events ${where} ORDER BY id DESC LIMIT ? OFFSET ?`,
+    sql: `SELECT ${publicColumns} FROM events ${where} ORDER BY id DESC LIMIT ? OFFSET ?`,
     args: [...args, opts.limit, opts.offset],
   });
 

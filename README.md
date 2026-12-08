@@ -20,10 +20,11 @@ Deploys automatically on push to `main` via GitHub Actions.
 ### First-time setup
 
 1. Set Cloudflare API token in GitHub repo secrets as `CLOUDFLARE_API_TOKEN`
-2. Set Turso secrets on Cloudflare:
+2. Set the Turso secrets and the IP hash key on Cloudflare:
    ```bash
    wrangler secret put TURSO_URL
    wrangler secret put TURSO_AUTH_TOKEN
+   openssl rand -hex 32 | wrangler secret put IP_HASH_KEY
    ```
 
 Database migrations run automatically on first request.

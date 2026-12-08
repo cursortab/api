@@ -47,13 +47,19 @@ The client sends the following JSON body to `POST /events`. Server-side fields
 (`id`, `created_at`, `ip_hash`, `plugin_version`) are derived on ingestion —
 `plugin_version` is sent as a header.
 
+## Privacy
+
+`ip_hash` is an HMAC-SHA256 of the client IP with a secret server key. It is
+stored for abuse detection only and is never returned by the API. Older events
+have an empty `ip_hash`.
+
 ## Field Reference
 
 | Field                         | Type       | Source | Description                                                                                                                                                                           |
 | ----------------------------- | ---------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `id`                          | `int`      | server | Auto-increment primary key                                                                                                                                                            |
 | `created_at`                  | `string`   | server | ISO 8601 UTC timestamp when the event was received                                                                                                                                    |
-| `ip_hash`                     | `string`   | server | SHA-256 hash of the client IP (for rate limiting and anomaly detection, not identifying)                                                                                              |
+| `ip_hash`                     | `string`   | server | HMAC-SHA256 of the client IP with a secret key (abuse detection only, never returned by the API)                                                                                     |
 | `plugin_version`              | `string`   | header | Plugin version that sent the event (e.g. `"0.5.0"`)                                                                                                                                   |
 | `device_id`                   | `string`   | client | Persistent UUID4 generated once per install                                                                                                                                           |
 | `outcome`                     | `string`   | client | Completion result: `"accepted"`, `"rejected"`, or `"ignored"`                                                                                                                         |
