@@ -1,0 +1,1 @@
+ALTER TABLE events ADD COLUMN frontend TEXT NOT NULL DEFAULT 'neovim';

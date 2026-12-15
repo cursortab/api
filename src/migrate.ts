@@ -3,6 +3,7 @@ import type { Client } from "@libsql/client/web";
 import migration0001 from "./migrations/0001_initial.sql";
 import migration0002 from "./migrations/0002_drop_contextual_filter.sql";
 import migration0003 from "./migrations/0003_clear_unkeyed_ip_hash.sql";
+import migration0004 from "./migrations/0004_add_frontend.sql";
 
 const migrations: { id: number; name: string; sql: string }[] = [
   { id: 1, name: "0001_initial", sql: migration0001 },
@@ -12,6 +13,7 @@ const migrations: { id: number; name: string; sql: string }[] = [
     name: "0003_clear_unkeyed_ip_hash",
     sql: migration0003,
   },
+  { id: 4, name: "0004_add_frontend", sql: migration0004 },
 ];
 
 export async function migrate(db: Client) {

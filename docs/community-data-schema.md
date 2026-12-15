@@ -9,6 +9,7 @@ identifying.**
 ```json
 {
   "device_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+  "frontend": "neovim",
   "outcome": "accepted",
   "file_ext": ".go",
   "language": "go",
@@ -51,6 +52,9 @@ Events from older plugin versions use fewer outcome labels: `rejected` there
 also covers typing over and cursor movement. Use `plugin_version` to tell them
 apart from events with the labels below.
 
+Servers that predate `frontend` omit it; those events come from Neovim and are
+stored as `"neovim"`.
+
 ## Outcomes
 
 | Outcome         | Meaning                                                               |
@@ -77,9 +81,10 @@ have an empty `ip_hash`.
 | `ip_hash`                     | `string`   | server | HMAC-SHA256 of the client IP with a secret key (abuse detection only, never returned by the API)                                                                                     |
 | `plugin_version`              | `string`   | header | Plugin version that sent the event (e.g. `"0.5.0"`)                                                                                                                                   |
 | `device_id`                   | `string`   | client | Persistent UUID4 generated once per install                                                                                                                                           |
+| `frontend`                    | `string`   | client | Frontend the completion was shown in: `"neovim"`, `"smelt"`                                                                                                                           |
 | `outcome`                     | `string`   | client | Completion result, see [Outcomes](#outcomes)                                                                                                                                          |
 | `file_ext`                    | `string`   | client | Lowercase file extension including dot (e.g. `".go"`, `".ts"`)                                                                                                                        |
-| `language`                    | `string`   | client | Neovim filetype (e.g. `"go"`, `"typescriptreact"`, `"nix"`), `""` when unset                                                                                                         |
+| `language`                    | `string`   | client | Editor filetype (e.g. `"go"`, `"typescriptreact"`, `"nix"`), `""` when unset                                                                                                         |
 | `prefix_length`               | `int`      | client | Length of the text on the current line before the cursor (byte offset within line)                                                                                                    |
 | `trimmed_prefix_length`       | `int`      | client | Length of the prefix with trailing whitespace removed                                                                                                                                 |
 | `line_count`                  | `int`      | client | Total number of lines in the document                                                                                                                                                 |

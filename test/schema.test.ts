@@ -17,6 +17,11 @@ describe("eventSchema", () => {
     expect(eventSchema.safeParse(documentedEvent()).success).toBe(true);
   });
 
+  test("records events without frontend as from Neovim", () => {
+    const { frontend: _, ...event } = documentedEvent();
+    expect(eventSchema.parse(event).frontend).toBe("neovim");
+  });
+
   test("accepts one character outside the BMP as last_char", () => {
     const event = {
       ...documentedEvent(),

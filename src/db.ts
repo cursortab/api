@@ -1,5 +1,5 @@
 import { type Client, createClient } from "@libsql/client/web";
-import type { EventInput } from "./schema";
+import type { Event } from "./schema";
 
 export function createDB(url: string, authToken: string): Client {
   return createClient({ url, authToken });
@@ -7,13 +7,13 @@ export function createDB(url: string, authToken: string): Client {
 
 export async function insertEvent(
   db: Client,
-  event: EventInput,
+  event: Event,
   ipHash: string,
   pluginVersion: string,
 ) {
   await db.execute({
     sql: `INSERT INTO events (
-      ip_hash, plugin_version, device_id, outcome,
+      ip_hash, plugin_version, device_id, frontend, outcome,
       file_ext, language,
       prefix_length, trimmed_prefix_length, line_count, relative_position,
       after_cursor_ws, last_char, last_nonws_char, indentation_level,
@@ -24,7 +24,7 @@ export async function insertEvent(
       typing_speed, recent_actions, has_diagnostics, treesitter_scope,
       edit_count, predicted_edit_ratio, completions_since_accept
     ) VALUES (
-      ?, ?, ?, ?,
+      ?, ?, ?, ?, ?,
       ?, ?,
       ?, ?, ?, ?,
       ?, ?, ?, ?,
@@ -39,6 +39,7 @@ export async function insertEvent(
       ipHash,
       pluginVersion,
       event.device_id,
+      event.frontend,
       event.outcome,
       event.file_ext,
       event.language,
@@ -75,7 +76,7 @@ export async function insertEvent(
 // Columns that GET /events returns. ip_hash stays private: it exists only for
 // abuse detection.
 const publicColumns = `
-  id, created_at, plugin_version, device_id, outcome,
+  id, created_at, plugin_version, device_id, frontend, outcome,
   file_ext, language,
   prefix_length, trimmed_prefix_length, line_count, relative_position,
   after_cursor_ws, last_char, last_nonws_char, indentation_level,

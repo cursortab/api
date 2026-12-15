@@ -28,6 +28,8 @@ const singleChar = z
 export const eventSchema = z.object({
   device_id: z.string().uuid(),
   outcome: outcomeEnum,
+  // Servers that predate the field only ran in Neovim.
+  frontend: z.string().max(30).default("neovim"),
 
   // File context
   file_ext: z.string().max(20),
@@ -70,4 +72,4 @@ export const eventSchema = z.object({
   completions_since_accept: z.int().nonnegative(),
 });
 
-export type EventInput = z.input<typeof eventSchema>;
+export type Event = z.output<typeof eventSchema>;
